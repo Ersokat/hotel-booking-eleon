@@ -1,0 +1,52 @@
+<div class="backdrop" (click)="closeModal.emit()">
+  <div class="card" (click)="$event.stopPropagation()">
+    <div class="card-head">
+      <div class="tabs">
+        <button type="button" [class.active]="mode === 'login'" (click)="mode = 'login'">შესვლა</button>
+        <button type="button" [class.active]="mode === 'register'" (click)="mode = 'register'">რეგისტრაცია</button>
+        <button type="button" [class.active]="mode === 'verify'" (click)="mode = 'verify'">დადასტურება</button>
+        <button type="button" [class.active]="mode === 'forgot'" (click)="mode = 'forgot'">აღდგენა</button>
+      </div>
+      <button type="button" class="x" (click)="closeModal.emit()">×</button>
+    </div>
+
+    <div class="card-body">
+      @if (mode === 'register') {
+        <label>სახელი</label>
+        <input [(ngModel)]="firstName" placeholder="John" />
+        <label>გვარი</label>
+        <input [(ngModel)]="lastName" placeholder="Miller" />
+      }
+
+      <label>ელ-ფოსტა</label>
+      <input type="email" [(ngModel)]="email" placeholder="john.miller@step.ge" />
+
+      @if (mode === 'login' || mode === 'register') {
+        <label>პაროლი</label>
+        <input type="password" [(ngModel)]="password" placeholder="StrongPassword123!" />
+      }
+
+      @if (mode === 'verify') {
+        <label>კოდი</label>
+        <input [(ngModel)]="verifyCode" placeholder="Verification code" />
+      }
+
+      @if (mode === 'forgot') {
+        <label>Reset Token (თუ გაქვთ)</label>
+        <input [(ngModel)]="resetToken" placeholder="Token" />
+        @if (resetToken) {
+          <label>ახალი პაროლი</label>
+          <input type="password" [(ngModel)]="newPassword" />
+        }
+      }
+
+      @if (message) {
+        <p class="msg" [class.err]="isError">{{ message }}</p>
+      }
+
+      <button type="button" class="submit" [disabled]="loading" (click)="submit()">
+        {{ loading ? 'იგზავნება...' : 'გაგრძელება' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+<app-header (openAuth)="openAuth($event)" />
+<main>
+  <app-home (requestAuth)="openAuth('login')" />
+</main>
+@if (authOpen()) {
+  <app-auth-modal [initialMode]="authMode()" (closeModal)="authOpen.set(false)" />
+}

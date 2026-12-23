@@ -1,0 +1,143 @@
+<div id="top" class="page">
+  <section class="panel">
+    <h2>სასტუმროების ძებნა და ფილტრი</h2>
+    <div class="grid-5">
+      <input [(ngModel)]="hotelSearch" placeholder="Search" />
+      <input [(ngModel)]="hotelCity" placeholder="City" />
+      <input type="number" [(ngModel)]="minStarRating" min="1" max="5" placeholder="MinStarRating" />
+      <select [(ngModel)]="sortBy">
+        <option value="">SortBy</option>
+        <option value="rating">Rating</option>
+        <option value="starRating">StarRating</option>
+      </select>
+      <button type="button" class="btn-primary" (click)="loadHotels()">ძებნა</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>სასტუმროები</h2>
+    @if (loading) {
+      <p>იტვირთება...</p>
+    } @else {
+      <div class="cards">
+        @for (hotel of hotels; track hotel.id) {
+          <article class="card" [class.active]="selectedHotel?.id === hotel.id">
+            <h3>{{ hotel.name }}</h3>
+            <p class="muted">{{ hotel.city }} {{ hotel.address }}</p>
+            <p class="meta">★ {{ hotel.starRating ?? '-' }} | Score: {{ hotel.rating ?? '-' }}</p>
+            <button type="button" class="btn-outline" (click)="selectHotel(hotel)">ოთახები და დეტალები</button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  @if (selectedHotel) {
+    <section class="panel">
+      <div class="row-between">
+        <h2>{{ selectedHotel.name }} — ოთახები</h2>
+        <button type="button" class="btn-outline" (click)="saveSelectedHotel()">შენახვა (Saves)</button>
+      </div>
+
+      <div class="grid-5 mb">
+        <select [(ngModel)]="roomTypeFilter">
+          <option value="">RoomType (ყველა)</option>
+          @for (opt of roomTypeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+        <input type="number" [(ngModel)]="minPrice" placeholder="MinPrice" />
+        <input type="number" [(ngModel)]="maxPrice" placeholder="MaxPrice" />
+        <input type="number" [(ngModel)]="minCapacity" placeholder="MinCapacity" />
+        <button type="button" class="btn-primary" (click)="filterRooms()">ფილტრი</button>
+      </div>
+
+      <div class="cards">
+        @for (room of rooms; track room.id) {
+          <article class="card">
+            <h3>{{ room.name }}</h3>
+            <p class="muted">Type: {{ room.roomType }} | Capacity: {{ room.capacity ?? '-' }}</p>
+            <p class="price">${{ room.pricePerNight }} / ღამე</p>
+            <button type="button" class="btn-primary" (click)="openRoomBooking(room)">დაჯავშნა</button>
+          </article>
+        }
+      </div>
+
+      <div class="reviews">
+        <h3>შეფასებები (Reviews)</h3>
+        <div class="review-form">
+          <input type="number" [(ngModel)]="reviewRate" min="1" max="5" />
+          <input [(ngModel)]="reviewComment" placeholder="კომენტარი" />
+          <button type="button" class="btn-outline" (click)="submitHotelReview()">დამატება</button>
+        </div>
+        @for (rev of hotelReviews; track rev.id) {
+          <div class="row-item">★ {{ rev.rate }} — {{ rev.comment ?? '' }}</div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (selectedRoom) {
+    <section class="panel booking-panel">
+      <div class="row-between">
+        <h2>ჯავშანი: {{ selectedRoom.name }} (#{{ selectedRoom.id }})</h2>
+        <button type="button" class="btn-outline" (click)="saveSelectedRoom()">ოთახის შენახვა</button>
+      </div>
+
+      @if (reservedDates.length) {
+        <p class="muted">
+          დაჯავშნილი თარიღები:
+          @for (r of reservedDates; track $index) {
+            <span>[{{ r.checkInDate | date:'yyyy-MM-dd' }} → {{ r.checkOutDate | date:'yyyy-MM-dd' }}] </span>
+          }
+        </p>
+      }
+
+      <div class="grid-4">
+        <input type="date" [(ngModel)]="checkInDate" />
+        <input type="date" [(ngModel)]="checkOutDate" />
+        <input type="number" [(ngModel)]="numberOfGuests" min="1" placeholder="Guests" />
+        <input [(ngModel)]="specialRequests" placeholder="Special requests" />
+      </div>
+
+      @if (statusMessage) {
+        <p class="msg" [class.err]="isError">{{ statusMessage }}</p>
+      }
+
+      <div class="row-gap">
+        <button type="button" class="btn-primary" (click)="submitReservation()">
+          {{ editingReservationId ? 'განახლება (PUT)' : 'დაჯავშნა (POST)' }}
+        </button>
+        @if (!auth.accessToken()) {
+          <button type="button" class="btn-outline" (click)="requestAuth.emit()">შესვლა (Bearer JWT)</button>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>ჯავშნები (/api/reservations)</h2>
+    @for (item of reservations; track item.id) {
+      <div class="row-item">
+        <div>
+          <strong>#{{ item.id }}</strong> | Room {{ item.roomId }} |
+          {{ item.checkInDate | date:'yyyy-MM-dd' }} → {{ item.checkOutDate | date:'yyyy-MM-dd' }} |
+          Guests: {{ item.numberOfGuests }}
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn-outline" (click)="editReservation(item)">შეცვლა</button>
+          <button type="button" class="btn-danger" (click)="cancelReservation(item.id)">გაუქმება</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (addresses.length) {
+    <section class="panel">
+      <h2>მისამართები (/api/addresses)</h2>
+      @for (addr of addresses; track $index) {
+        <div class="row-item">{{ addr.country }} {{ addr.city }} {{ addr.street }}</div>
+      }
+    </section>
+  }
+</div>

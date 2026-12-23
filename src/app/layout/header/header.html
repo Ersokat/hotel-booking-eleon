@@ -1,0 +1,24 @@
+<header class="header">
+  <div class="header-inner">
+    <a href="#top" class="brand">BookingAPI</a>
+
+    <div class="key-box">
+      <input
+        type="text"
+        [(ngModel)]="stepKeyInput"
+        placeholder="X-STEP-KEY (არასავალდებულო)"
+      />
+      <button type="button" (click)="saveStepKey()">Key</button>
+    </div>
+
+    <div class="auth-actions">
+      @if (auth.currentUser(); as me) {
+        <span class="me-badge">{{ me.firstName }} {{ me.lastName }}</span>
+        <button type="button" class="btn-danger" (click)="logout()">გასვლა</button>
+      } @else {
+        <button type="button" class="btn-ghost" (click)="openAuth.emit('login')">შესვლა</button>
+        <button type="button" class="btn-accent" (click)="openAuth.emit('register')">რეგისტრაცია</button>
+      }
+    </div>
+  </div>
+</header>
